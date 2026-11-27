@@ -8,7 +8,7 @@ Offline research dashboard for `token-radar-01`. **Not submitted.** The frozen s
 
 ## Build and inspect
 
-Production requires Node.js 22.18+ and uses only the standard library. `fixtures/snapshot.json` is a byte-identical copy of the sealed kit input for portable local builds/tests; the evaluator still mounts its own unmodified `/input/snapshot.json`.
+Production requires Node.js 22.18+ and uses only the standard library. `fixtures/snapshot.json` is a compact, data-identical JSON copy of the sealed kit input for portable local builds/tests (whitespace only differs); the evaluator still mounts its own unmodified `/input/snapshot.json`.
 
 ```sh
 node main.ts --input fixtures/snapshot.json --output out --preview

@@ -95,8 +95,9 @@ test('sealed snapshot reproduces the frozen fee-plus-revenue control and emits c
   const path = new URL('../fixtures/snapshot.json', import.meta.url);
   const bytes = readFileSync(path);
   const snapshot = JSON.parse(bytes.toString('utf8'));
-  assert.equal(createHash('sha256').update(bytes).digest('hex'), '42a71213519479f3a180cc5010cbbf6bd18a2447fa0ad29e4c5122b6c9184393');
   const before = JSON.stringify(snapshot);
+  // Pin the sealed data after parsing, independent of fixture whitespace.
+  assert.equal(createHash('sha256').update(before).digest('hex'), '0933c43da31fc70739c8b4a7f2a86970e780fb08ff5d83e63bc837d67c9ac744');
   const first = buildRadar(snapshot);
   const firstHash = createHash('sha256').update(JSON.stringify(first)).digest('hex');
   const second = buildRadar(snapshot);
