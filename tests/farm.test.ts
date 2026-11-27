@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+const api = await import('../farm.ts').catch(() => ({}));
+test('farm plan itemizes each chain and reconciles costs, dates and scenario bands', () => {
+  assert.equal(typeof api.buildFarm, 'function', 'buildFarm is missing');
+  const row={slug:'example',name:'Example',category:'Lending',chains:['Ethereum','Base'],implied_value_usd:100000000,value_low:50000000,value_high:200000000,odds:{estimate:0.5,low:0.3,high:0.7}};
+  const {farm,farm_steps}=api.buildFarm(row);
+  assert.equal(farm.alternatives.length,2);
+  assert.equal(farm.chain,'Base');
+  assert.equal(farm.capital_charge_usd,500*0.08*14/365);
+  assert.equal(farm.total_cost_usd,farm.gas_usd+farm.fees_usd+farm.capital_charge_usd);
+  assert.equal(farm.assumed_reward_usd,100000000*0.02*0.000001*0.5);
+  assert.equal(farm.net_usd,farm.assumed_reward_usd-farm.total_cost_usd);
+  assert.equal(farm.net_per_hour_usd,farm.net_usd/farm.hours);
+  assert.equal(farm.schedule[0].date,'2026-11-28');
+  assert.equal(farm.schedule.at(-1).date,'2026-12-12');
+  assert.ok(farm.net_low_usd<=farm.net_usd && farm.net_usd<=farm.net_high_usd);
+  assert.ok(farm.assumptions.includes('not a forecast'));
+  assert.ok(farm_steps.length>=3 && farm_steps.length<=12);
+  assert.ok(farm_steps.every(s=>s.length>=20 && s.length<=600));
+});
+test('unknown chain has explicit uncertain gas budget and refuses empty protocol identity', () => {
+  const row={slug:'x',name:'X',category:null,chains:['Uncharted'],implied_value_usd:1,value_low:1,value_high:2,odds:{estimate:0,low:0,high:1}};
+  const {farm}=api.buildFarm(row);
+  assert.equal(farm.known_gas_scenario,false);
+  assert.equal(farm.gas_usd,4);
+  assert.equal(farm.assumed_reward_usd,0);
+  assert.equal(farm.net_usd,-farm.total_cost_usd);
+  assert.throws(()=>api.buildFarm({...row,slug:''}),/identity/);
+});

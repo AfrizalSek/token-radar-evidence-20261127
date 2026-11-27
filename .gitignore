@@ -1,0 +1,8 @@
+out/
+out-replay/
+node_modules/
+transcripts*.tar.gz
+*.db
+*.db-wal
+*.db-shm
+INTERRUPTION-CHECKPOINT.md

@@ -1,0 +1,18 @@
+{
+  "fix_id": "deleg_f3d09981",
+  "issue": "Median absolute log error used upper-middle rather than conventional median for even sample sizes",
+  "change": "medAbs(values) now returns median(values.map(Math.abs))",
+  "regression": {
+    "synthetic_comparables": 28,
+    "holdout_sizes": [6, 8],
+    "red_old_actual": 1.9263112709538526,
+    "red_expected": 1.6269945633742786,
+    "green_passed": true
+  },
+  "full_suite": {"passed": 21, "failed": 0, "includes_chromium": true},
+  "sealed_model_result_sha256": "8b9972202f56c580ee645e2f051e9a8eb37d9df3c3a9704f3d481d14f1227288",
+  "sealed_metrics_unchanged": true,
+  "parent_verified_full_outputs_byte_identical": true,
+  "portable_fixture_paths": ["tests/model.test.ts", "tests/main.test.ts"],
+  "independent_re_review": "deleg_eeda42a8 pending; this fixer report is not review approval"
+}
