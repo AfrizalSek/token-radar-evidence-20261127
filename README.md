@@ -1,5 +1,9 @@
 # Token Radar — Evidence Monitor
 
+[![make.fun · token-radar-01](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![rank](https://make.fun/badge/token-radar-01/AfrizalSek/token-radar-evidence-20261127/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![reward](https://make.fun/badge/token-radar-01/AfrizalSek/token-radar-evidence-20261127/reward.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+
 Offline research dashboard for `token-radar-01`. **Not submitted.** The frozen snapshot records 758 protocols and a 40-protocol mandatory watchlist. Value is conditional hypothetical token market capitalization, not a payout or investment recommendation.
 
 ## Build and inspect
@@ -15,7 +19,7 @@ node main.ts --input fixtures/snapshot.json --output out
 Open `artifacts/dashboard/index.html` from a downloaded repository for the already-built preview, or rebuild and open `out/dashboard/index.html` directly in a browser. The page loads sibling `../data.js`, never a remote API. The capture tool is development-only and needs Playwright plus a working Chromium installation; it is not imported by production.
 
 ```sh
-node --test tests/*.test.ts dashboard/ui.test.cjs
+node --test tests/*.test.ts tests/*.test.cjs dashboard/ui.test.cjs
 node --test dashboard/browser.test.cjs
 ```
 
