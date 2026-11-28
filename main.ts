@@ -37,6 +37,8 @@ result.provenance={snapshot_sha256:createHash('sha256').update(inputBytes).diges
 mkdirSync(out,{recursive:true});
 writeFileSync(join(out,'board.json'),JSON.stringify({rows:result.rows})+'\n');
 writeFileSync(join(out,'data.js'),'window.RADAR = '+JSON.stringify(result).replace(/</g,'\\u003c')+';\n');
+// Grader source directories are 0555; precreate output so cpSync keeps it writable.
+mkdirSync(join(out,'dashboard'),{recursive:true});
 cpSync(join(here,'dashboard'),join(out,'dashboard'),{recursive:true,filter:(src:string)=>!src.endsWith('.test.cjs') && !src.endsWith('.test.js')});
 const proof={notice:'Generated from the same data as the page. Retrospective research, not future launch probabilities or a judge score.',provenance:result.provenance,summary:result.summary,audit_counts:result.audit.counts,model:result.model,validation:{...result.validation.summary,evaluations:result.validation.evaluations.map((e:any)=>({...e,residuals:e.residuals.slice(0,3)})),evidence:'Full held-out residuals and audit states are in Export evidence.'},curve:{...result.curve.summary,points:result.curve.points.slice(0,3)},examples:result.rows.slice(0,2).map((r:any)=>({slug:r.slug,value:r.implied_value_usd,low:r.value_low,high:r.value_high,odds:r.odds,feature_terms:r.feature_terms,farm:r.farm})),limits:result.limits};
 writeFileSync(join(out,'dashboard','0-proof.txt'),JSON.stringify(proof)+'\n');
