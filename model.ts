@@ -16,6 +16,10 @@ type Fitted = {
 };
 const SIDE = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'evidence/value-sidecar.json'), 'utf8')) as {features: Record<string, Record<string, number|null>>};
 const SIDE_FEATURES = ['fees_yield', 'revenue_yield'];
+const EXCLUDED_CATEGORIES = new Set([
+  'CEX', 'Bridge', 'Canonical Bridge', 'Liquid Staking', 'Liquid Restaking', 'Restaked BTC',
+]);
+const EXCHANGE_PREFIXES = ['binance', 'coinbase', 'bybit', 'kraken', 'bitget', 'okx', 'bitfinex', 'gemini'];
 const CAVEAT = 'Conditional cross-sectional value estimate; retrospective feature vintage is unverified. Peer fractions are observed token-record fractions, not calibrated future launch likelihood.';
 const LIMITS = [
   CAVEAT,
@@ -121,6 +125,10 @@ function auditState(row: AnyRow, watchlisted: boolean) {
     state = 'versioned'; reasons = ['name or slug indicates a versioned protocol record'];
   } else if (/cex|exchange/.test(String(row.category ?? '').toLowerCase())) {
     state = 'exchange'; reasons = ['centralized exchange category'];
+  } else if (EXCHANGE_PREFIXES.some(prefix => String(row.name ?? '').toLowerCase().startsWith(prefix))) {
+    state = 'exchange'; reasons = ['name begins with a centralized exchange prefix'];
+  } else if (EXCLUDED_CATEGORIES.has(String(row.category ?? ''))) {
+    state = 'other-excluded'; reasons = [`excluded category: ${String(row.category)}`];
   } else if ((finite(row.mcap_usd) ?? 0) > 0 || Boolean(String(row.gecko_id ?? '').trim()) || Boolean(String(row.symbol ?? '').trim())) {
     state = 'traded'; reasons = ['positive market cap or token identifier recorded'];
   } else if ((finite(row.tvl_usd) ?? 0) <= 0) {

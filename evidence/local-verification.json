@@ -1,95 +1,29 @@
 {
-  "kind": "Local structural checks; not official grader/AI judge",
-  "checks": {
-    "dashboard_files": true,
-    "board_file": true,
-    "sorted_by_value": true,
-    "coverage": true,
-    "farm_steps": true,
-    "screenshots": true
-  },
-  "dossier_matches": true,
+  "kind": "Candidate classification/farm fix; local checks, not official AI judge",
+  "task": "vol-token-radar-fix-score-001",
+  "base_commit": "4835bb39a0a07ee2f87610c04a08afa266911894",
   "input": 758,
-  "rows": 269,
+  "rows": 198,
   "watchlist": 40,
   "training_comps": 119,
-  "dashboard_bytes": 64565,
-  "dossier_bytes": 1035265,
-  "screenshots": [
-    {
-      "name": "1-board.png",
-      "bytes": 256024,
-      "width": 1440,
-      "height": 1000
-    },
-    {
-      "name": "2-detail.png",
-      "bytes": 272143,
-      "width": 1440,
-      "height": 1000
-    },
-    {
-      "name": "3-filtered.png",
-      "bytes": 197526,
-      "width": 1440,
-      "height": 1000
-    }
-  ],
-  "sha256": {
-    "board.json": "8d5fa10c69c62ab22027848ea057f9d9e71dd606991374ab0bcd8b271bda985d",
-    "dossier.json": "cab396c9035e7f8d038475325894e5d60ba2199de885b0af2e1b056c151db495"
-  },
-  "validation": {
-    "status": "completed",
-    "protocol": "Two fixed slug-hash holdouts, selected independently of labels; all transforms and fits are train-only. These are retrospective post-selection diagnostics, not untouched blind tests.",
-    "evaluations": [
-      {
-        "name": "hash-25-a",
-        "split": "fixed hash bucket 1/4, seed 17; label-independent split",
-        "n": 27,
-        "median_abs_log_error": 0.9516862764190035,
-        "within_3x": 0.5555555555555556
-      },
-      {
-        "name": "hash-25-b",
-        "split": "fixed hash bucket 1/4, seed 43; label-independent split",
-        "n": 29,
-        "median_abs_log_error": 1.6836253018399723,
-        "within_3x": 0.4482758620689655
-      }
-    ],
-    "research_control": {
-      "name": "frozen fee+revenue ridge leave-one-out reproduction",
-      "n": 119,
-      "loo_median_abs_log_error": 1.1467603188865378,
-      "reference_loo_median_abs_log_error": 1.1467603188865363,
-      "difference_from_reference": 1.5543122344752192e-15
-    },
-    "notes": [
-      "The LOO control metric reproduces the frozen fee+revenue research control; it is informational, not a new sweep or selection target.",
-      "Residuals are observed minus predicted in log(market-cap/TVL) units.",
-      "Snapshot metadata vintage is unverified; no future launch probability is identified."
-    ]
-  },
-  "curve": {
-    "method": "Descriptive OLS: log_market_cap = intercept + slope * log_TVL; observed comparable scatter only.",
-    "n": 119,
-    "intercept": 7.788132074315818,
-    "slope": 0.47207595427668425,
-    "residual_scale": 2.0700052583329325
-  },
-  "visual_review": "Vision API unavailable400; Chromium DOM/layout and real screenshot metadata verified",
+  "audit_counts": {"qualifying": 158, "watchlist-qualifying": 40, "traded": 244, "wrapped-or-staked": 33, "versioned": 78, "exchange": 62, "other-excluded": 143},
+  "classification": {"wbtc_ranked": false, "usdt0_ranked": false, "identifier_filter_preserved": true},
+  "frozen_model": {"model_exact_unchanged": true, "validation_exact_unchanged": true, "curve_exact_unchanged": true, "retained_candidate_values_exact_unchanged": true, "peer_population_changed": true},
+  "farm": {"generic_fallback_rows": 28, "unknown_gas_scenario_rows": 82, "new_category_plan_rows": 63, "costs_are_assumptions_not_quotes": true, "schedule": "Frozen historical scenario 2026-11-28 through 2026-12-12; not personalized execution"},
+  "tests": {"passed": 31, "failed": 0, "skipped": 0, "runtimes": ["22.23.5", "24.22.2"], "real_chromium": true, "sealed_source_permissions": true},
+  "deterministic_output_files": 10,
+  "dashboard_bytes": 60935,
+  "dossier_text_bytes": 61278,
+  "dossier_headroom_bytes": 4258,
+  "dossier_bytes": 1040887,
+  "dossier_sha256": "26c0565a18afa8fa8bd33da1cfcc32fc0817c5b5a0808d612c8f33781e0c35e3",
+  "screenshots": [{"name": "1-board.png", "bytes": 262388, "width": 1440, "height": 1000}, {"name": "2-detail.png", "bytes": 272965, "width": 1440, "height": 1000}, {"name": "3-filtered.png", "bytes": 197478, "width": 1440, "height": 1000}],
+  "protected_files_unchanged": 8429,
+  "makefun_preflight": {"scope": "Exact final commit checked without transcripts as requested; see VOL result and external check JSON", "full_pass_not_claimed": true, "expected_transcripts_present_failure": true},
+  "visual_review": "No independent vision approval; provider unavailable. Real browser capture and DOM checks passed.",
+  "judge_score_new": null,
   "submission": false,
-  "tests": {"passed": 21, "failed": 0, "skipped": 0, "runtime": "Node 22.23.5", "includes_real_chromium": true},
-  "median_regression": "Conventional median for even samples; RED-GREEN regression with heldout n6 and n8; sealed output bytes unchanged",
-  "makefun_preflight": {
-    "scope": "worktree before final review/commit; not official dashboard gate or judge",
-    "ok": true,
-    "counts": {
-      "skip": 7,
-      "pass": 13,
-      "submission": 5
-    },
-    "failed": []
-  }
+  "resubmission": false,
+  "final_entry_changed": false,
+  "approval_gate": "Final preview through Mus Mus; explicit SETUJUI Afrizal required."
 }

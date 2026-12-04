@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/token-radar-01/AfrizalSek/token-radar-evidence-20261127/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 [![reward](https://make.fun/badge/token-radar-01/AfrizalSek/token-radar-evidence-20261127/reward.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 
-Offline research dashboard for `token-radar-01`. **Not submitted.** The frozen snapshot records 758 protocols and a 40-protocol mandatory watchlist. Value is conditional hypothetical token market capitalization, not a payout or investment recommendation.
+Offline research dashboard for `token-radar-01`. **Local fix candidate; not resubmitted.** The frozen snapshot records 758 protocols and a 40-protocol mandatory watchlist; this candidate ranks 198 records after wrapped/bridge/staking and exchange exclusions. Value is conditional hypothetical token market capitalization, not a payout or investment recommendation. The previous `4835bb3` entry remains unchanged on the competition server.
 
 ## Build and inspect
 
@@ -39,8 +39,8 @@ See `MODEL-SCHEMA.md`, `evidence/RESEARCH-CONSTRAINTS.md`, and the final build r
 
 ## Publication gate
 
-A new public GitHub repository and remote commit must be verified before this build meets the requested delivery criteria. Required competition badges and GitHub About settings depend on that exact repository. Do not fill them with an unverified owner, an old repository, or template URLs.
+The existing target is `AfrizalSek/token-radar-evidence-20261127`. This fix candidate must have its local commit, any later publication and transcript gates verified separately; badges do not prove the candidate was pushed or judged. `makefun check --commit` is run without a transcript bundle for this task, so `transcripts_present` is expected to fail and other transcript checks cannot be certified. That is not a full passing preflight. No logs or usage are fabricated, and no bundle is created in this scope.
 
-A local `makefun check` is preflight only, not the official dashboard gate or AI judge. Every authorship session and its recorded parent chain must be bundled from the harness store; logs, usage and timestamps must never be fabricated. **No competition submission is authorized.**
+**Do not submit/resubmit or alter final-entry.** Mus Mus must show the final preview and receive Afrizal's explicit SETUJUI first. See `BUILD-REPORT.md` for candidate measurements and `artifacts/dashboard/index.html` for the offline preview.
 
 MIT license; see `LICENSE`.

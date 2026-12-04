@@ -62,6 +62,98 @@ test('buildRadar classifies token identifiers even when market cap is missing', 
   assert.deepEqual(result.rows.map((r) => r.slug), ['pre-token']);
 });
 
+test('buildRadar excludes the house-restricted categories regardless of slug or name wording', () => {
+  const sealed = JSON.parse(readFileSync(new URL('../fixtures/snapshot.json', import.meta.url), 'utf8'));
+  const sealedResult = buildRadar(sealed);
+  assert.deepEqual(
+    sealedResult.rows.filter((row) => ['wbtc', 'usdt0'].includes(row.slug)).map((row) => row.slug),
+    [],
+    'records in restricted categories must not enter the ranked candidates',
+  );
+
+  const categories = ['Bridge', 'Canonical Bridge', 'Liquid Staking', 'Liquid Restaking', 'Restaked BTC', 'CEX'];
+  const snapshot = {
+    as_of: '2026-11-14',
+    watchlist: [],
+    protocols: categories.map((category, i) => ({
+      slug: `record-${i}`,
+      name: `Protocol Example ${i}`,
+      category,
+      chains: [],
+      tvl_usd: 1_000_000 + i,
+      change_7d: 0,
+      mcap_usd: null,
+      listed_at: null,
+      gecko_id: null,
+      symbol: null,
+    })),
+  };
+  const result = buildRadar(snapshot);
+  assert.deepEqual(result.rows.map((row) => row.slug), []);
+  assert.deepEqual(result.audit.states.map((state) => state.state), [
+    'other-excluded', 'other-excluded', 'other-excluded', 'other-excluded', 'other-excluded', 'exchange',
+  ]);
+});
+
+test('buildRadar excludes protocol names with exchange prefixes and preserves complete snapshot counts', () => {
+  const prefixes = ['Binance', 'Coinbase', 'Bybit', 'Kraken', 'Bitget', 'OKX', 'Bitfinex', 'Gemini'];
+  const snapshot = {
+    as_of: '2026-11-14',
+    watchlist: [],
+    protocols: [
+      ...prefixes.map((prefix, i) => ({
+        slug: `exchange-record-${i}`,
+        name: `${prefix} example protocol`,
+        category: 'Lending',
+        chains: [],
+        tvl_usd: 1_000_000 + i,
+        change_7d: 0,
+        mcap_usd: null,
+        listed_at: null,
+        gecko_id: i === 0 ? 'recorded-token' : null,
+        symbol: null,
+      })),
+      {
+        slug: 'independent-record',
+        name: 'Independent protocol using Coinbase',
+        category: 'Lending',
+        chains: [],
+        tvl_usd: 2_000_000,
+        change_7d: 0,
+        mcap_usd: null,
+        listed_at: null,
+        gecko_id: null,
+        symbol: null,
+      },
+    ],
+  };
+  const result = buildRadar(snapshot);
+  assert.deepEqual(result.rows.map((row) => row.slug), ['independent-record']);
+  assert.deepEqual(result.audit.states.map((state) => state.state), [
+    'exchange', 'exchange', 'exchange', 'exchange', 'exchange', 'exchange', 'exchange', 'exchange', 'qualifying',
+  ]);
+
+  const sealed = JSON.parse(readFileSync(new URL('../fixtures/snapshot.json', import.meta.url), 'utf8'));
+  const full = buildRadar(sealed);
+  assert.equal(full.summary.input_rows, 758);
+  assert.equal(full.summary.qualifying_rows, 198);
+  assert.equal(full.summary.watchlist_rows, 40);
+  assert.equal(full.summary.peer_rows, 442);
+  assert.equal(full.summary.excluded_rows, 560);
+  assert.deepEqual(full.audit.counts, {
+    exchange: 62,
+    'other-excluded': 143,
+    qualifying: 158,
+    traded: 244,
+    versioned: 78,
+    'watchlist-qualifying': 40,
+    'wrapped-or-staked': 33,
+  });
+  assert.equal(Object.values(full.audit.counts).reduce((sum, count) => sum + count, 0), 758);
+  assert.equal(new Set(full.audit.states.map((state) => state.slug)).size, 758);
+  assert.equal(full.rows.filter((row) => row.watchlist).length, 40);
+});
+
 test('buildRadar is deterministic and does not mutate its input snapshot', () => {
   const snapshot = structuredClone(syntheticSnapshot());
   const before = structuredClone(snapshot);

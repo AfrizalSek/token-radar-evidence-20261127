@@ -30,6 +30,27 @@ test('missing snapshot fails before creating any output',()=>{
  assert.equal(r.status,2);
  assert.match(r.stderr,/snapshot/);
 });
+test('preview proof keeps shared farm assumptions once without duplicating chain alternatives',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'radar-proof-'));
+ try {
+  const input=fileURLToPath(new URL('../fixtures/snapshot.json',import.meta.url));
+  const r=spawnSync(process.execPath,['main.ts','--input',input,'--output',dir,'--preview'],{cwd:root,encoding:'utf8',timeout:110000});
+  assert.equal(r.status,0,r.stderr);
+  const proof=JSON.parse(readFileSync(join(dir,'dashboard','0-proof.txt'),'utf8'));
+  assert.ok(!('alternatives' in proof.examples[0].farm),'chain alternatives belong in exported evidence, not repeated proof');
+  assert.ok(proof.farm_scenario.assumptions.includes('Scenario only'));
+  assert.equal(proof.farm_scenario.parameters.capital_usd,500);
+  for(const row of proof.examples){
+   assert.ok(row.farm.mechanism);
+   assert.ok(row.farm.schedule.length>=3);
+   assert.equal(typeof row.farm.total_cost_usd,'number');
+   assert.equal(typeof row.farm.zero_reward_net_usd,'number');
+   assert.ok(!('assumptions' in row.farm));
+   assert.ok(!('parameters' in row.farm));
+  }
+ } finally {rmSync(dir,{recursive:true,force:true});}
+});
+
 test('preview emits real snapshot ranking, farm plans and offline evidence',()=>{
  const dir=mkdtempSync(join(tmpdir(),'radar-e2e-'));
  try {

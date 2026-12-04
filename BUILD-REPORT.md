@@ -1,54 +1,37 @@
-# Token Radar Evidence Monitor — laporan build
+# Token Radar Evidence Monitor — candidate fix
 
-Tugas VOL: `vol-token-radar-build-baru-i-001`. **Belum submit.** Status tugas tetap `in_progress` selama repo publik baru dan push belum terverifikasi.
+Tugas `vol-token-radar-fix-score-001`. Kandidat lokal memperbaiki regresi klasifikasi. **Tidak submit/resubmit atau mengubah final-entry.** Kandidat harus melalui preview final dan SETUJUI Afrizal via Mus Mus.
 
-## Hasil lokal
+## Perubahan
 
-Build Node 22.23.5 berhasil. Ada 269 baris pre-token, seluruh 40 watchlist tercakup, dan 758 input memiliki satu status audit masing-masing. Model menggunakan 119 comps berlabel. Semua 21 tes lulus, termasuk Chromium nyata untuk pencarian, filter gabungan, pemilihan detail, pengurutan dan ekspor. Pengambilan tiga screenshot memakai data produksi, bukan fixture; tidak ada request jaringan atau error browser.
+- Kategori Bridge, Canonical Bridge, Liquid Staking, Liquid Restaking, Restaked BTC dan CEX serta nama berawalan exchange dikeluarkan dari kandidat. WBTC/USDT0 tidak lagi di-ranking. Identifier token tetap dikecualikan walaupun market cap null; bukan rollback universe radar-4 secara buta.
+- Board 269 → **198**; watchlist tetap **40/40**. Seluruh **758** input mendapat satu audit state:158 qualifying,40 watchlist-qualifying,244 traded,33 wrapped-or-staked,78 versioned,62 exchange,143 other-excluded. Prioritas exclusion mengubah distribusi state, bukan fakta trading live.
+- Lima kategori mendapat checkpoint riset spesifik:Risk Curators,Onchain Capital Allocator,Basis Trading,Prediction Market,Insurance. Dari198candidate,63memakai jalur baru; fallback generik tersisa28. Perbandingan162/269lama→28/198baru mencakup perubahan universe juga; bukan seluruh penurunan disebabkan teks farm.
+- Biaya/eligibility tetap asumsi, bukan quote/fakta live.82/198masih memakai gas default uncertain. Jadwal28Nov–12Des2026dan horizon14hari adalah skenario historis beku, bukan jadwal personal baru atau tanda transaksi dilakukan.
+- Proof menghindari duplikasi assumptions/parameters dan alternatif chain. Perwakilan mekanisme, jadwal, terms dan biaya tetap ada; ekspor menyimpan seluruh data.
 
-`artifacts/` berisi hasil siap dibuka offline, termasuk `board.json`, `data.js`, dashboard, tiga screenshot dan dossier. Buka `artifacts/dashboard/index.html` dari salinan lokal repo.
+## Model tidak diubah
 
-Dua build penuh menghasilkan byte identik pada seluruh 10 file. Dashboard beserta proof berukuran 64.565 byte; teks dossier tidak terpotong. Dossier 1.035.265 byte. Tiga PNG 1440×1000 berukuran 256.024 / 272.143 / 197.526 byte. Vendor kit tidak dimodifikasi. Regenerasi `buildDossier` independen menghasilkan hash identik.
+Parent membandingkan keluaran dengan4835bb3pada input resmi identik:koefisien/model,validasi,curve dan nilai titik setiap kandidat yang dipertahankan **exact unchanged**. Pemilihan peer proxy berubah mengikuti universe audit; ini bukan probabilitas launch.
 
-## Checklist tujuh unsur
+LOO fee+revenue1.1467603188865378. HoldoutA0.9516862764190035(n27);B1.6836253018399723(n29). Semuanya diagnostik retrospektif pascaseleksi, bukan skor judge. **Tidak ada skor dev baru**, tidak ada klaim mengalahkan87.4207%.
 
-1. **Peer token-record proxy: jadi, dengan batas bukti.** Strata kategori, ukuran dan umur; fallback eksplisit ketika peers kurang dari lima; subjek dikeluarkan. Halaman menunjukkan k/n, smoothing `(k+0.5)/(n+1)` dan interval Wilson. Ini bukan probabilitas peluncuran token di masa depan: snapshot tidak memiliki event launch/censoring, sehingga permintaan probabilitas masa depan yang terkalibrasi belum dapat dipenuhi secara sah.
-2. **Dua held-out diagnostik tampil: jadi.** Semua preprocessing/fit dipelajari dari training fold. Halaman menampilkan angka kedua fold dan residual tersedia di ekspor. Penamaan jujur: retrospektif/pascaseleksi, bukan untouched blind test. Fold B lemah; tidak disembunyikan.
-3. **Fitted size curve: jadi.** Scatter 119 comps dan OLS `ln(market cap) = 7.788132074315818 + 0.47207595427668425 × ln(TVL)`. Residual scale 2.0700052583329325. Kurva deskriptif, bukan hukum sebab-akibat; model ranking memakai ridge fee+revenue, bukan kurva satu variabel saja.
-4. **Farm plan berkalkulasi biaya: jadi sebagai skenario.** Setiap chain memiliki gas, fee allowance, dua jam, capital charge, net/jam, biaya total dan jadwal 28 November–12 Desember 2026. Modal skenario USD500, charge 8%/tahun selama14hari, empat transaksi. Biaya bukan live quote; reward/eligibility tidak diklaim. Zero-reward adalah base case; principal loss/slippage/tax/bridging di luar perhitungan. Tidak ada dana atau transaksi dijalankan.
-5. **Integrity strip: jadi.** 758 = 229 qualifying + 40 watchlist-qualifying + 322 token-record/traded + 78 versioned + 33 wrapped/staked + 56 exchange. Board269; watchlist40/40. Klasifikasi berdasarkan rekaman, bukan verifikasi live bahwa suatu token benar-benar sudah diperdagangkan.
-6. **Ketidakpastian: jadi, sesuai estimand.** Setiap nilai memiliki band bootstrap fitted-mean (180 resample seeded20261127), peer proxy memiliki interval dan farm memiliki sensitivity envelope. Band tersebut bukan coverage prediksi; perkalian batas marginal bukan interval joint terkalibrasi. Batas model tampil di halaman.
-7. **Angka dapat direkonstruksi: jadi.** Kontribusi fitur pada detail berjumlah `ln(implied_value_usd)`, termasuk offsetTVL dan adjustment pembulatan/batas nilai. Rumus biaya/net/jam, strata/counts, fit kurva, seluruh audit dan residual dapat dibaca atau diekspor. Compact proof berasal dari data halaman yang sama.
+## Verifikasi lokal
 
-## Validasi numerik
+- Strict RED→GREEN untuk kategori/prefix,5kategori farm dan proof compaction; log asli disimpan di scratch implementasi.
+- **31tes PASS,0FAIL,0SKIP** pada Node22.23.5dan24.22.2, termasuk Chromium nyata dan source permission0444/0555.
+- Tiga screenshot nyata dari198rows/758audit. File:// browser:cakupan watchlist,filter gabungan,sort,detail,CSV/evidence export; tanpa request eksternal/errorJS.
+- Dua full build Node22 pada input resmi:10file byte-identik. Vendor tidak diubah.
+- Dashboard source60.935byte; dossier text61.278/65.536byte,headroom4.258byte,semua source utuh.
+- Dossier1.040.887byte,SHA256`26c0565a18afa8fa8bd33da1cfcc32fc0817c5b5a0808d612c8f33781e0c35e3`.
+- PNG1440×1000:262.388/272.965/197.478byte. Vision API tidak tersedia; tidak mengklaim persetujuan visual independen.
 
-- Hash holdout A, seed17: n27; median absolute log error **0.9516862764190035**; within3× **0.5555555555555556**.
-- Hash holdout B, seed43: n29; median absolute log error **1.6836253018399723**; within3× **0.4482758620689655**.
-- LOO kontrol fee+revenue direproduksi **1.1467603188865378**, dibanding referensi **1.1467603188865363**. Selisih floating-point **1.5543122344752192e-15**; ini informasi kontrol, bukan target baru atau skor judge.
-- Mutasi label held-out tidak mengubah prediksinya. Transformasi sidecar menggunakan statistik train-only; snapshot tidak dimutasi.
-- Metadata vintage tidak terbukti point-in-time; pemilihan model sebelumnya tetap menimbulkan bias pascaseleksi. Tidak ada klaim untouched temporal validation atau kalibrasi skor judge.
+## Pemeriksaan dan gate
 
-## Pemeriksaan dan batasnya
+`makefun check --commit <exact-sha> --json` wajib dijalankan tanpa bundle sesuai instruksi. Baseline pada kit terbaru gagal hanya`transcripts_present`; ini kondisi tanpa transkrip, bukan scorer/model failure. Hasil kandidat final disimpan di VOL result dan scratch, bukan dipalsukan sebagai full PASS. Tidak membuat bundle placeholder atau mengubah log/usage.
 
-- Tes:21pass,0fail,0skip pada Node22, termasuk satu tes Chromium nyata dan regresi median genap.
-- Pemeriksaan lokal bentuk output:dashboard/board/order/coverage/farm_steps/screenshots lulus; exact dossier regeneration lulus. Ini bukan scorer resmi.
-- `makefun check --worktree` dengan bundle harness asli: **ok=true,13pass,0fail,7skip,5submission-only**. Bukti tersimpan di scratch `token-radar-resume-check.json`. Ini preflight awal sebelum commit/review final; akan diulang atas commit final. Repo-public/owner/creation/commit/duplicate adalah pemeriksaan saat submission, bukan telah lolos.
-- Bundle berasal dari log Hermes asli, mencakup14sesi, bukan transkrip sintetis. Peringatan provider `custom` masih ada; identitas vendor nyata tidak ditebak. Tidak ada usage record untuk dihargai; check menyatakannya, bukan biayaUSD0.
-- API vision gagal400 `Model unavailable`; tidak ada klaim review visual independen. DOM/layout Chromium, screenshot nyata dan metadata gambar telah diperiksa.
-- Review kode independen pertama terputus gateway tanpa verdict. Reviewer pengganti menemukan satu bug umum: median untuk residual berjumlah genap memakai upper-middle, bukan rata-rata dua nilai tengah. Dataset resmi memiliki119comps serta27/29holdouts (ganjil), sehingga angka resminya tidak terkena. Fixer terpisah sedang menambah tes RED-GREEN dan memperbaiki median; **belum ada persetujuan final**. Saran portabilitas path input tes juga sedang dibenahi dengan fixture byte-identik.
-- 8.427 file riset/cache terlindungi tidak berubah. Tidak mengubah konfigurasi provider, membeli data atau menggunakan dana.
+Review independen atas working-tree diff terhadap4835bb3dan generated exports sudah **PASS**:tidak ada security concern,logic error atau suggestion; bukti`independent-review.json`di scratch. Commit dan check exact-SHA dilaporkan di result VOL setelah dijalankan. Repo remote belum dipublikasikan dari sesi ini; autentikasi gh tidak ada. Tidak ada perintah login baru atau submit. Buka`artifacts/dashboard/index.html`untuk preview offline lengkap.
 
-## Publikasi dan rekomendasi
+Input resmi SHA256`42a71213519479f3a180cc5010cbbf6bd18a2447fa0ad29e4c5122b6c9184393`;fixture tetap data-identik,whitespace berbeda.Vendor SHA256`9ca51b6e5cd84fe46cb0efa61e2ea99365a1fb0e21f2b75e6007f977f0dc326e`.
 
-SSH key sekarang terautentikasi sebagai `AfrizalSek`. Namun `gh` belum login dan SSH tidak memberi kemampuan membuat repository lewat API. Repo baru `AfrizalSek/token-radar-evidence-20261127` belum ada; belum ada push/SHA remote terverifikasi. Repo lama radar4 tidak diubah. Persyaratan badge README dan GitHub About menunggu identitas repo baru yang benar.
-
-**Rekomendasi: JANGAN SUBMIT sekarang.** Build lokal mengimplementasikan resep dashboard dengan batas ilmiah jujur, tetapi foldB menunjukkan ketidakstabilan, probabilitas launch belum teridentifikasi, skor judge belum diukur, publikasi/review final belum selesai dan persetujuan eksplisit submission tidak ada. Skor/rank radar4 historis pada teardown bukan hasil build ini. Judul para pemimpin hanya menjadi referensi desain; source pemenang disembunyikan dan tidak pernah diklaim telah dibaca.
-
-## Hash artefak
-
-- Board: `8d5fa10c69c62ab22027848ea057f9d9e71dd606991374ab0bcd8b271bda985d`.
-- Dossier: `cab396c9035e7f8d038475325894e5d60ba2199de885b0af2e1b056c151db495`.
-- Input resmi: `42a71213519479f3a180cc5010cbbf6bd18a2447fa0ad29e4c5122b6c9184393`.
-- Vendor kit: `9ca51b6e5cd84fe46cb0efa61e2ea99365a1fb0e21f2b75e6007f977f0dc326e`.
-
-Bukti detail lokal: `evidence/local-verification.json`, tes dan artefak. Deadline menurut kit:14Desember2026 17:00WIB. Tidak ada submission dari build ini.
+Bukti lokal:`/home/ubuntu/.hermes/cache/scratch/token-radar-score-implementation-20261205/`(`verification-summary.json`,`integration-tests-node22.log`,`integration-tests-node24.log`,`capture.log`,RED/GREEN logs). Deadline menurut kit14Des2026 17:00WIB.

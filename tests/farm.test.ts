@@ -19,6 +19,61 @@ test('farm plan itemizes each chain and reconciles costs, dates and scenario ban
   assert.ok(farm_steps.length>=3 && farm_steps.length<=12);
   assert.ok(farm_steps.every(s=>s.length>=20 && s.length<=600));
 });
+test('Risk Curators plan is read-only and checks curator scope and withdrawals', () => {
+  const row={slug:'risk-curator',name:'Risk Curator',category:'Risk Curators',chains:['Base'],implied_value_usd:100000000,value_low:50000000,value_high:200000000,odds:{estimate:0.5,low:0.3,high:0.7}};
+  const {farm,farm_steps}=(api as any).buildFarm(row);
+  assert.match(farm.mechanism,/read-only/i);
+  assert.match(farm.mechanism,/curator scope/i);
+  assert.match(farm.mechanism,/withdrawal constraints/i);
+  assert.match(farm.mechanism,/do not deposit/i);
+  assert.ok(farm_steps.some((step:string)=>/curator scope/i.test(step)));
+  assert.match(farm.schedule[1].action,/research-only checkpoint/i);
+  assert.doesNotMatch(farm.schedule[1].action,/dry-run/i);
+});
+test('Onchain Capital Allocator plan stays read-only and checks mandate and controls', () => {
+  const row={slug:'allocator',name:'Allocator',category:'Onchain Capital Allocator',chains:['Base'],implied_value_usd:100000000,value_low:50000000,value_high:200000000,odds:{estimate:0.5,low:0.3,high:0.7}};
+  const {farm,farm_steps}=(api as any).buildFarm(row);
+  assert.match(farm.mechanism,/read-only/i);
+  assert.match(farm.mechanism,/mandate/i);
+  assert.match(farm.mechanism,/allocation permissions/i);
+  assert.match(farm.mechanism,/withdrawal controls/i);
+  assert.match(farm.mechanism,/do not deposit or delegate/i);
+  assert.ok(farm_steps.some((step:string)=>/allocation permissions/i.test(step)));
+  assert.match(farm.schedule[1].action,/research-only checkpoint/i);
+});
+test('Basis Trading plan checks documented exposure and liquidation risk without trading', () => {
+  const row={slug:'basis',name:'Basis',category:'Basis Trading',chains:['Ethereum'],implied_value_usd:100000000,value_low:50000000,value_high:200000000,odds:{estimate:0.5,low:0.3,high:0.7}};
+  const {farm,farm_steps}=(api as any).buildFarm(row);
+  assert.match(farm.mechanism,/research-only/i);
+  assert.match(farm.mechanism,/basis exposure/i);
+  assert.match(farm.mechanism,/funding\/borrow costs/i);
+  assert.match(farm.mechanism,/collateral\/liquidation risks/i);
+  assert.match(farm.mechanism,/do not open a leveraged position/i);
+  assert.ok(farm_steps.some((step:string)=>/basis exposure/i.test(step)));
+  assert.match(farm.schedule[1].action,/research-only checkpoint/i);
+});
+test('Prediction Market plan verifies resolution and eligibility without placing a wager', () => {
+  const row={slug:'prediction',name:'Prediction',category:'Prediction Market',chains:['Polygon'],implied_value_usd:100000000,value_low:50000000,value_high:200000000,odds:{estimate:0.5,low:0.3,high:0.7}};
+  const {farm,farm_steps}=(api as any).buildFarm(row);
+  assert.match(farm.mechanism,/research-only/i);
+  assert.match(farm.mechanism,/market resolution rules/i);
+  assert.match(farm.mechanism,/resolution source/i);
+  assert.match(farm.mechanism,/jurisdictional eligibility/i);
+  assert.match(farm.mechanism,/do not place a wager/i);
+  assert.ok(farm_steps.some((step:string)=>/market resolution rules/i.test(step)));
+  assert.match(farm.schedule[1].action,/research-only checkpoint/i);
+});
+test('Insurance plan checks coverage terms and claims without underwriting or purchase', () => {
+  const row={slug:'insurance',name:'Insurance',category:'Insurance',chains:['Flare'],implied_value_usd:100000000,value_low:50000000,value_high:200000000,odds:{estimate:0.5,low:0.3,high:0.7}};
+  const {farm,farm_steps}=(api as any).buildFarm(row);
+  assert.match(farm.mechanism,/research-only/i);
+  assert.match(farm.mechanism,/coverage triggers/i);
+  assert.match(farm.mechanism,/exclusions/i);
+  assert.match(farm.mechanism,/claim process/i);
+  assert.match(farm.mechanism,/do not underwrite or purchase/i);
+  assert.ok(farm_steps.some((step:string)=>/coverage triggers/i.test(step)));
+  assert.match(farm.schedule[1].action,/research-only checkpoint/i);
+});
 test('unknown chain has explicit uncertain gas budget and refuses empty protocol identity', () => {
   const row={slug:'x',name:'X',category:null,chains:['Uncharted'],implied_value_usd:1,value_low:1,value_high:2,odds:{estimate:0,low:0,high:1}};
   const {farm}=api.buildFarm(row);
