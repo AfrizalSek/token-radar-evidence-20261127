@@ -1,37 +1,32 @@
-# Token Radar Evidence Monitor — candidate fix
+# Token Radar — preview audit coverage
 
-Tugas `vol-token-radar-fix-score-001`. Kandidat lokal memperbaiki regresi klasifikasi. **Tidak submit/resubmit atau mengubah final-entry.** Kandidat harus melalui preview final dan SETUJUI Afrizal via Mus Mus.
+Task `vol-token-radar-varian-baru--001`. New variant based on `8160323`, not a rewrite of that commit. **NO SUBMIT / RESUBMIT / final-entry change.** Only Mus Mus may submit after Afrizal explicitly approves the final preview.
 
-## Perubahan
+## Change from baseline
 
-- Kategori Bridge, Canonical Bridge, Liquid Staking, Liquid Restaking, Restaked BTC dan CEX serta nama berawalan exchange dikeluarkan dari kandidat. WBTC/USDT0 tidak lagi di-ranking. Identifier token tetap dikecualikan walaupun market cap null; bukan rollback universe radar-4 secara buta.
-- Board 269 → **198**; watchlist tetap **40/40**. Seluruh **758** input mendapat satu audit state:158 qualifying,40 watchlist-qualifying,244 traded,33 wrapped-or-staked,78 versioned,62 exchange,143 other-excluded. Prioritas exclusion mengubah distribusi state, bukan fakta trading live.
-- Lima kategori mendapat checkpoint riset spesifik:Risk Curators,Onchain Capital Allocator,Basis Trading,Prediction Market,Insurance. Dari198candidate,63memakai jalur baru; fallback generik tersisa28. Perbandingan162/269lama→28/198baru mencakup perubahan universe juga; bukan seluruh penurunan disebabkan teks farm.
-- Biaya/eligibility tetap asumsi, bukan quote/fakta live.82/198masih memakai gas default uncertain. Jadwal28Nov–12Des2026dan horizon14hari adalah skenario historis beku, bukan jadwal personal baru atau tanda transaksi dilakukan.
-- Proof menghindari duplikasi assumptions/parameters dan alternatif chain. Perwakilan mekanisme, jadwal, terms dan biaya tetap ada; ekspor menyimpan seluruh data.
+- All **198 candidates** retain byte-identical `board.json`, including every model value, odds record, rank, farm plan and watchlist flag. Candidate CSV and inspector remain candidate-only. `model.ts` and `farm.ts` are unchanged.
+- **71 records** removed from the earlier `4835bb3` board are displayed in a separate, open **Diaudit & Dikeluarkan** section. Every row has **Bukan kandidat**, its current audit reason and matched snapshot category or exchange prefix. WBTC and USDT0 are audit-only, without values, ranks, odds or farm plans. Display ordering uses observed TVL only.
+- Total displayed coverage is explicitly **269 = 198 candidates + 71 excluded**, not 269 launch opportunities. The full audit remains **758 unique protocols**, including **40/40 watchlist** candidates. The 71 shown exclusions are not a claim that all 560 noncandidates are these 71.
+- Full JSON evidence exports candidate and excluded arrays separately. Candidate filters do not remove the audit section or mix its records into candidate controls/exports.
+- Four real Chromium screenshots cover board, detail, filtered board and excluded audit. Offline artifacts and the dossier are rebuilt from the official frozen input.
 
-## Model tidak diubah
+## Verified locally
 
-Parent membandingkan keluaran dengan4835bb3pada input resmi identik:koefisien/model,validasi,curve dan nilai titik setiap kandidat yang dipertahankan **exact unchanged**. Pemilihan peer proxy berubah mengikuti universe audit; ini bukan probabilitas launch.
+- Baseline suite before changes: **31 pass, 0 fail, 0 skip**.
+- Test-first RED→GREEN: missing 71-row export; missing audit UI/reasons/coverage; real-data capture missing the fourth audit screenshot. Native sessions contain actual failures and fixes.
+- Final suite: **39 pass, 0 fail, 0 skip**, separately on **Node 22.23.5** and **Node 24.22.2**. Includes real Chromium tests, 198+71 full-size fixture, official-data capture, malicious-text escaping, candidate exports, responsive layout and sealed 0444/0555 source regression.
+- Official-data browser capture confirms all 198 candidates and 71 separate audit rows; every audit reason and matched evidence is rendered. WBTC/USDT0 never enter candidates or CSV. All 758 audit states and full held-out residuals survive JSON export. No external requests or JS errors.
+- Final builds on Node22 and Node24 produced **11 byte-identical output files**. Candidate board SHA256 remains `e929d01fbbf4633eb7f0d5296e5d39fac5ea3e2630eda4d9b038e7be0bff3c4a`.
+- Official input SHA256 `42a71213519479f3a180cc5010cbbf6bd18a2447fa0ad29e4c5122b6c9184393`. Fixture, sidecar, vendor, model and farm hashes unchanged.
+- Dashboard source **63,076 bytes**; dossier source text **63,419/65,536 bytes**, no omitted/truncated lines or files. Dossier **1,276,177 bytes**, within 1.5 MiB.
+- PNGs at **1440×1000**: **263,900 / 274,863 / 197,668 / 171,118 bytes**, all within 512 KiB. Vision endpoint returned `Model is unavailable`; there is **no independent visual approval**. DOM/layout tests are narrower evidence.
 
-LOO fee+revenue1.1467603188865378. HoldoutA0.9516862764190035(n27);B1.6836253018399723(n29). Semuanya diagnostik retrospektif pascaseleksi, bukan skor judge. **Tidak ada skor dev baru**, tidak ada klaim mengalahkan87.4207%.
+## Review, packaging and gate
 
-## Verifikasi lokal
+The independent reviewer must inspect the complete diff against `8160323`; its actual identity and verdict, final commit SHA, native transcript bundle hash, exact-commit check JSON, preview ZIP hash and verified publication handles are reported in the VOL result after those steps run. Historical files under `evidence/` describe earlier revisions; `variant-verification.json` and this report describe this variant.
 
-- Strict RED→GREEN untuk kategori/prefix,5kategori farm dan proof compaction; log asli disimpan di scratch implementasi.
-- **31tes PASS,0FAIL,0SKIP** pada Node22.23.5dan24.22.2, termasuk Chromium nyata dan source permission0444/0555.
-- Tiga screenshot nyata dari198rows/758audit. File:// browser:cakupan watchlist,filter gabungan,sort,detail,CSV/evidence export; tanpa request eksternal/errorJS.
-- Dua full build Node22 pada input resmi:10file byte-identik. Vendor tidak diubah.
-- Dashboard source60.935byte; dossier text61.278/65.536byte,headroom4.258byte,semua source utuh.
-- Dossier1.040.887byte,SHA256`26c0565a18afa8fa8bd33da1cfcc32fc0817c5b5a0808d612c8f33781e0c35e3`.
-- PNG1440×1000:262.388/272.965/197.478byte. Vision API tidak tersedia; tidak mengklaim persetujuan visual independen.
+The local kit was freshly downloaded at served level **142**, and all 20 files matched its hash manifest. The full native transcript bundle must preserve prior original build sessions and real continuation/reviewer families; no reconstructed logs, invented usage, omitted relevant sessions or provider changes are permitted. Run the current kit `check --commit <final-sha> --transcripts <bundle> --json` without accessing make.fun credentials. This preflight is not a scorer or a judge result.
 
-## Pemeriksaan dan gate
+**Recommendation: do not submit automatically.** The breadth hypothesis is unproven, and no score improvement is claimed. Preview approval by Afrizal via Mus Mus remains mandatory. No wallet, keypair or make.fun credential is needed for this build/check workflow.
 
-`makefun check --commit <exact-sha> --json` wajib dijalankan tanpa bundle sesuai instruksi. Baseline pada kit terbaru gagal hanya`transcripts_present`; ini kondisi tanpa transkrip, bukan scorer/model failure. Hasil kandidat final disimpan di VOL result dan scratch, bukan dipalsukan sebagai full PASS. Tidak membuat bundle placeholder atau mengubah log/usage.
-
-Review independen atas working-tree diff terhadap4835bb3dan generated exports sudah **PASS**:tidak ada security concern,logic error atau suggestion; bukti`independent-review.json`di scratch. Commit dan check exact-SHA dilaporkan di result VOL setelah dijalankan. Repo remote belum dipublikasikan dari sesi ini; autentikasi gh tidak ada. Tidak ada perintah login baru atau submit. Buka`artifacts/dashboard/index.html`untuk preview offline lengkap.
-
-Input resmi SHA256`42a71213519479f3a180cc5010cbbf6bd18a2447fa0ad29e4c5122b6c9184393`;fixture tetap data-identik,whitespace berbeda.Vendor SHA256`9ca51b6e5cd84fe46cb0efa61e2ea99365a1fb0e21f2b75e6007f977f0dc326e`.
-
-Bukti lokal:`/home/ubuntu/.hermes/cache/scratch/token-radar-score-implementation-20261205/`(`verification-summary.json`,`integration-tests-node22.log`,`integration-tests-node24.log`,`capture.log`,RED/GREEN logs). Deadline menurut kit14Des2026 17:00WIB.
+Open `artifacts/dashboard/index.html` directly. Evidence logs and final packaging reports live outside the source tree under `/home/ubuntu/.vol/artifacts/vol-token-radar-varian-baru--001/`.

@@ -22,7 +22,7 @@ test('final build writes proof and dossier from a grader-sealed 0444/0555 snapsh
   const bot = join(sandbox, 'bot');
   const output = join(sandbox, 'output');
   try {
-    for (const name of ['main.ts', 'model.ts', 'farm.ts', 'contracts.ts', 'evidence', 'dashboard', 'screenshots', 'vendor']) {
+    for (const name of ['main.ts', 'excluded.ts', 'model.ts', 'farm.ts', 'contracts.ts', 'evidence', 'dashboard', 'screenshots', 'vendor']) {
       cpSync(join(root, name), join(bot, name), {recursive:true});
     }
     setTreeModes(bot, 0o444, 0o555);
@@ -34,7 +34,7 @@ test('final build writes proof and dossier from a grader-sealed 0444/0555 snapsh
     assert.ok(existsSync(join(output, 'dashboard/0-proof.txt')));
     const dossier = JSON.parse(readFileSync(join(output, 'dossier.json'), 'utf8'));
     assert.equal(dossier.schema, 'makefun/dossier/v1');
-    assert.equal(dossier.images.length, 3);
+    assert.equal(dossier.images.length, 4);
     assert.match(result.stdout, /FINAL:/);
     assert.equal(statSync(join(bot, 'dashboard')).mode & 0o222, 0, 'source must remain sealed');
   } finally {

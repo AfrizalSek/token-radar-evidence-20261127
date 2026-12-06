@@ -5,6 +5,52 @@ const path = require('node:path');
 const file = path.join(__dirname, 'app.js');
 const ui = fs.existsSync(file) ? require(file) : {};
 
+test('excluded audit is a separate open section with reasons and safely escaped matched evidence',()=>{
+  const excluded_rows=[
+    {slug:'exchange-a',name:'Excluded <A>',category:'CEX',chains:['Offchain'],candidate:false,state:'excluded',reasons:['category denied','prefix denied'],exclusion_evidence:{category:'CEX',exchange_prefix:'exchange-'}},
+    {slug:'pool-b',name:'Excluded B',category:'Pool',chains:['Base'],candidate:false,state:'excluded',reasons:['not eligible'],exclusion_evidence:{category:'Pool'}}
+  ];
+  const data=ui.normalizeData({rows:[{slug:'candidate',name:'Candidate'}],excluded_rows});
+  const html=ui.dashboardMarkup(data);
+  const section=html.match(/<section id="excluded"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(section,'excluded audit must always be separate from the candidate workspace');
+  assert.ok(section.includes('<tbody id="excluded-rows">'));
+  assert.ok(html.indexOf('id="excluded"')>html.indexOf('id="detail"'));
+  assert.ok(html.indexOf('id="excluded"')<html.indexOf('id="source-evidence"'));
+  for(const text of ['Diaudit & Dikeluarkan','Excluded &lt;A&gt;','Excluded B','CEX','Offchain','Base','category denied','prefix denied','not eligible','Matched category: CEX','Matched prefix: exchange-','Matched category: Pool']) assert.ok(section.includes(text),text);
+  assert.equal((section.match(/Bukan kandidat/g)||[]).length,2);
+  assert.equal((section.match(/data-excluded-slug=/g)||[]).length,2);
+  assert.ok(!/<details|data-action=|implied_value|farm|odds|rank|<script/.test(section));
+  assert.deepEqual(data.excluded_rows,excluded_rows);
+  assert.equal(data.rows.length,1);
+  assert.ok(!ui.csvRows(data.rows).includes('Excluded'));
+});
+
+test('coverage distinguishes total audit coverage from candidate qualification at official and fixture sizes',()=>{
+  for(const [candidate_rows,excluded_rows] of [[198,71],[2,1]]) {
+    const rows=Array.from({length:candidate_rows},(_,i)=>({slug:'candidate-'+i}));
+    const excluded=Array.from({length:excluded_rows},(_,i)=>({slug:'excluded-'+i,name:'Excluded '+i,chains:[],reasons:['category'],exclusion_evidence:{category:'CEX'},candidate:false}));
+    const coverage={candidate_rows,excluded_rows,total_rows:candidate_rows+excluded_rows,baseline_commit:'8160323'};
+    const html=ui.dashboardMarkup(ui.normalizeData({rows,excluded_rows:excluded,coverage}));
+    assert.ok(html.includes(`${coverage.total_rows} total = ${candidate_rows} candidates + ${excluded_rows} excluded`));
+    assert.ok(html.includes(`href="#excluded">Dikeluarkan (${excluded_rows})</a>`));
+    assert.ok(html.includes(`QUALIFYING PROTOCOLS</span><strong>${candidate_rows}</strong>`));
+    assert.equal((html.match(/data-excluded-slug=/g)||[]).length,excluded_rows);
+  }
+});
+
+test('missing or empty excluded fixture data retains the audit section with an honest empty state',()=>{
+  for(const excluded_rows of [undefined,null,[]]) {
+    const html=ui.dashboardMarkup(ui.normalizeData({rows:[],excluded_rows}));
+    const section=html.match(/<section id="excluded"[\s\S]*?<\/section>/)?.[0];
+    assert.ok(section.includes('Diaudit & Dikeluarkan'));
+    assert.ok(section.includes('0 excluded'));
+    assert.ok(section.includes('Tidak ada baris pengecualian dalam bundle ini.'));
+    assert.ok(!section.includes('data-excluded-slug='));
+    assert.ok(html.includes('0 total = 0 candidates + 0 excluded'));
+  }
+});
+
 test('adapter retains all rows and distinguishes missing values from zero', () => {
   assert.equal(typeof ui.normalizeData, 'function', 'normalizeData must exist');
   const data = ui.normalizeData({rows:[{slug:'a', name:'Alpha', implied_value_usd:0, chains:['Base'], odds:{estimate:0,n:10,k:0}}],audit:{input_rows:758}});

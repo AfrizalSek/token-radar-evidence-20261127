@@ -8,6 +8,12 @@ export function buildRadar(snapshot: Snapshot): RadarResult;
 
 The builder is deterministic for a frozen snapshot. It does not access the network or mutate the snapshot.
 
+## Presentation-only excluded coverage
+
+`excluded.ts` runs after `buildRadar` and `buildFarm`, never as an input to them. It returns `excluded_rows` and `coverage`. The former is the difference between the legacy `4835bb3` candidate predicate and the unchanged current candidate set: 71 on the official snapshot. It is not the full noncandidate audit (560 records), which remains available under `audit.states`. Display-only rows are ordered by observed TVL, not by an implied-value rank.
+
+Each excluded record has `{slug,name,category,chains,tvl_usd,state,reasons,exclusion_evidence,candidate:false}`. Reasons are copied from the authoritative current audit; `exclusion_evidence` shows the matched source category or exchange prefix. No excluded record carries rank, value, odds, feature terms, farm or farm steps. Candidate-only CSV and `board.json` retain all 198 original rows and no excluded rows; full JSON evidence exports both separately. `coverage` explicitly reports `candidate_rows:198`, `excluded_rows:71`, `total_rows:269`, `baseline_commit:'8160323'`. This total does not change the model summary's qualifying count. Regression tests pin candidate bytes and all model/odds/farm/validation/audit fields to baseline hashes.
+
 ## `RadarResult`
 
 ```ts

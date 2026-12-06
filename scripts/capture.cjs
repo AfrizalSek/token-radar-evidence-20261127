@@ -8,7 +8,7 @@ const { pathToFileURL } = require('node:url');
 const assert = require('node:assert/strict');
 
 const MAX_SCREENSHOT_BYTES = 512 * 1024;
-const SCREENSHOT_NAMES = ['1-board.png', '2-detail.png', '3-filtered.png'];
+const SCREENSHOT_NAMES = ['1-board.png', '2-detail.png', '3-filtered.png', '4-excluded.png'];
 const repoRoot = path.resolve(__dirname, '..');
 
 function loadPlaywright() {
@@ -128,6 +128,19 @@ async function capture(outputArg) {
     assert.equal(live.board, data.rows.length);
     assert.equal(live.featureTerms, 1);
     assert.equal(live.proxyStrata, 1);
+    const excluded = data.excluded_rows || [];
+    assert.equal(data.coverage.total_rows, data.rows.length + excluded.length);
+    assert.equal(await page.locator('#excluded-rows tr[data-excluded-slug]').count(), excluded.length);
+    for (const row of excluded) {
+      // Resolve by dataset, never interpolate a source slug into a CSS selector.
+      const text = await page.locator('#excluded-rows tr[data-excluded-slug]').evaluateAll((els,slug)=>els.find(el=>el.dataset.excludedSlug===slug)?.textContent,row.slug);
+      assert.ok(text && text.includes(row.name) && /Bukan kandidat/i.test(text), 'separate audit label: '+row.slug);
+      assert.ok(row.reasons.every(reason=>text.includes(reason)), 'visible source reasons: '+row.slug);
+      const evidence = row.exclusion_evidence;
+      assert.ok(text.includes(evidence.exchange_prefix || evidence.category), 'visible matched evidence: '+row.slug);
+      assert.ok(!data.rows.some(candidate=>candidate.slug===row.slug));
+    }
+    assert.equal(await page.locator('#excluded [data-action="inspect"]').count(),0);
 
     await page.screenshot({ path: path.join(screenshotDir, SCREENSHOT_NAMES[0]), animations: 'disabled' });
 
@@ -161,19 +174,34 @@ async function capture(outputArg) {
     });
     await page.waitForTimeout(150);
     await page.screenshot({ path: path.join(screenshotDir, SCREENSHOT_NAMES[2]), animations: 'disabled' });
+    assert.equal(await page.locator('#excluded-rows tr[data-excluded-slug]').count(),excluded.length,'candidate filters must not remove audit records');
+    const csvWait=page.waitForEvent('download');
+    await page.getByRole('button',{name:'Export rows'}).click();
+    const csv=fs.readFileSync(await (await csvWait).path(),'utf8');
+    assert.equal(csv.trim().split('\n').length,2,'filtered CSV contains just one candidate');
+    for(const row of excluded)assert.ok(!csv.includes('"'+row.slug.replace(/"/g,'""')+'"'),'audit rows must not enter candidate CSV');
+    await page.evaluate(()=>{document.documentElement.style.zoom='1';document.querySelector('#excluded').scrollIntoView({block:'start'});});
+    await page.waitForTimeout(150);
+    for(const slug of ['wbtc','usdt0']){
+      const text=await page.locator('#excluded-rows tr[data-excluded-slug]').evaluateAll((els,slug)=>els.find(el=>el.dataset.excludedSlug===slug)?.textContent,slug);
+      assert.ok(text && /Bukan kandidat/i.test(text));
+    }
+    await page.screenshot({path:path.join(screenshotDir,SCREENSHOT_NAMES[3]),animations:'disabled'});
 
     const evidenceWait = page.waitForEvent('download');
     await page.locator('#download-evidence').click();
     const evidenceFile = await evidenceWait;
     const exported = JSON.parse(fs.readFileSync(await evidenceFile.path(), 'utf8'));
     assert.equal(exported.audit.states.length, data.summary.input_rows, 'download must contain every audit state');
+    assert.deepEqual(exported.excluded_rows,excluded,'download must preserve audit-only rows and reasons');
+    assert.deepEqual(exported.coverage,data.coverage);
     assert.equal(exported.rows.length, data.rows.length, 'download must contain every board row');
     assert.deepEqual(exported.validation.evaluations.map(e => e.residuals.length), data.validation.evaluations.map(e => e.residuals.length), 'download must preserve full residual evidence');
     assert.equal(exported.curve.points.length, data.curve.points.length, 'download must preserve every curve comparable');
     assert.deepEqual(remoteRequests, [], `No network requests are allowed: ${remoteRequests.join(', ')}`);
     assert.deepEqual(errors, [], `Browser errors: ${errors.join('; ')}`);
     const sizes = SCREENSHOT_NAMES.map(name => verifyPng(path.join(screenshotDir, name)));
-    process.stdout.write(`Captured ${SCREENSHOT_NAMES.length} real-data screenshots at 1440x1000; ${data.rows.length} board rows, ${data.summary.input_rows} audited inputs, dashboard ${dashboardSize} bytes; PNG bytes ${sizes.join(', ')}.\n`);
+    process.stdout.write(`Captured ${SCREENSHOT_NAMES.length} real-data screenshots at 1440x1000; ${data.rows.length} candidates + ${excluded.length} excluded, ${data.summary.input_rows} audited inputs, dashboard ${dashboardSize} bytes; PNG bytes ${sizes.join(', ')}.\n`);
   } finally {
     await browser.close();
   }

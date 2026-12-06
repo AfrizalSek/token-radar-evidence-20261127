@@ -9,7 +9,7 @@ const root=fileURLToPath(new URL('..',import.meta.url));
 test('final mode refuses to claim completion when screenshots are absent',()=>{
  const dir=mkdtempSync(join(tmpdir(),'radar-final-fixture-'));
  try {
-  for(const name of ['main.ts','model.ts','farm.ts','contracts.ts','vendor','evidence','dashboard']) cpSync(join(root,name),join(dir,name),{recursive:true});
+  for(const name of ['main.ts','excluded.ts','model.ts','farm.ts','contracts.ts','vendor','evidence','dashboard']) cpSync(join(root,name),join(dir,name),{recursive:true});
   const protocols=Array.from({length:100},(_,i)=>({slug:'fixture-'+i,name:'Fixture '+i,category:'Lending',chains:['Base'],tvl_usd:10000000+i*100000,mcap_usd:null,gecko_id:null,symbol:null,listed_at:'2026-01-01',change_7d:0}));
   const input=join(dir,'fixture.json');
   writeFileSync(input,JSON.stringify({as_of:'2026-11-14',source:'explicit test fixture',floor_usd:50000000,watchlist:protocols.slice(0,40).map(p=>p.slug),protocols}));

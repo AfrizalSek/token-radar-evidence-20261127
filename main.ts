@@ -29,8 +29,10 @@ const at=args.indexOf('--output');
 const out=at>=0?args[at+1]:(process.env.MAKEFUN_OUTPUT_DIR??'/output');
 const inputBytes=readFileSync(inputFile);
 const snapshot=JSON.parse(inputBytes.toString('utf8'));
-const result=buildRadar(snapshot);
+const {buildExcludedCoverage}=await import('./excluded.ts');
+const result:any=buildRadar(snapshot);
 result.rows=result.rows.map((row:any)=>({...row,...buildFarm(row)}));
+Object.assign(result,buildExcludedCoverage(snapshot,result));
 const issue=validateBoard(result.rows,snapshot);
 if(issue)throw new Error('Board contract: '+issue);
 result.provenance={snapshot_sha256:createHash('sha256').update(inputBytes).digest('hex'),snapshot_source:snapshot.source,build_date:'2026-11-27',submission_authorized:false};
@@ -41,7 +43,7 @@ writeFileSync(join(out,'data.js'),'window.RADAR = '+JSON.stringify(result).repla
 mkdirSync(join(out,'dashboard'),{recursive:true});
 cpSync(join(here,'dashboard'),join(out,'dashboard'),{recursive:true,filter:(src:string)=>!src.endsWith('.test.cjs') && !src.endsWith('.test.js')});
 // Shared assumptions stay once; full alternatives and records remain in Export evidence.
-const proof={notice:'Generated from the same data as the page. Retrospective research, not future launch probabilities or a judge score.',provenance:result.provenance,summary:result.summary,audit_counts:result.audit.counts,model:result.model,validation:{...result.validation.summary,evaluations:result.validation.evaluations.map((e:any)=>({...e,residuals:e.residuals.slice(0,3)})),evidence:'Full held-out residuals and audit states are in Export evidence.'},curve:{...result.curve.summary,points:result.curve.points.slice(0,3)},farm_scenario:{assumptions:result.rows[0]?.farm.assumptions,parameters:result.rows[0]?.farm.parameters},examples:result.rows.slice(0,2).map((r:any)=>({slug:r.slug,value:r.implied_value_usd,low:r.value_low,high:r.value_high,odds:r.odds,feature_terms:r.feature_terms,farm:{chain:r.farm.chain,mechanism:r.farm.mechanism,schedule:r.farm.schedule,gas_usd:r.farm.gas_usd,fees_usd:r.farm.fees_usd,capital_charge_usd:r.farm.capital_charge_usd,hours:r.farm.hours,total_cost_usd:r.farm.total_cost_usd,assumed_reward_usd:r.farm.assumed_reward_usd,net_usd:r.farm.net_usd,net_per_hour_usd:r.farm.net_per_hour_usd,zero_reward_net_usd:r.farm.zero_reward_net_usd}})),limits:result.limits};
+const proof={notice:'Generated from the same data as the page. Retrospective research, not future launch probabilities or a judge score.',provenance:result.provenance,summary:result.summary,coverage:result.coverage,excluded_policy:'Diaudit & Dikeluarkan: audit-only records, not candidates; no model values, peer odds, farm plans or ranks. Reasons and source category/prefix shown per row.',audit_counts:result.audit.counts,model:result.model,validation:{...result.validation.summary,evaluations:result.validation.evaluations.map((e:any)=>({...e,residuals:e.residuals.slice(0,3)})),evidence:'Full held-out residuals and audit states are in Export evidence.'},curve:{...result.curve.summary,points:result.curve.points.slice(0,3)},farm_scenario:{assumptions:result.rows[0]?.farm.assumptions,parameters:result.rows[0]?.farm.parameters},examples:result.rows.slice(0,2).map((r:any)=>({slug:r.slug,value:r.implied_value_usd,low:r.value_low,high:r.value_high,odds:r.odds,feature_terms:r.feature_terms,farm:{chain:r.farm.chain,mechanism:r.farm.mechanism,schedule:r.farm.schedule,gas_usd:r.farm.gas_usd,fees_usd:r.farm.fees_usd,capital_charge_usd:r.farm.capital_charge_usd,hours:r.farm.hours,total_cost_usd:r.farm.total_cost_usd,assumed_reward_usd:r.farm.assumed_reward_usd,net_usd:r.farm.net_usd,net_per_hour_usd:r.farm.net_per_hour_usd,zero_reward_net_usd:r.farm.zero_reward_net_usd}})),limits:result.limits};
 writeFileSync(join(out,'dashboard','0-proof.txt'),JSON.stringify(proof)+'\n');
 if(args.includes('--preview')){
   rmSync(join(out,'dossier.json'),{force:true});
